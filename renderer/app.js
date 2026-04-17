@@ -1,0 +1,185 @@
+;(async () => {
+  // ── State ────────────────────────────────────────────────────────────
+  const data    = await window.api.loadData()
+  let todos     = data.todos
+  let isPinned  = data.isPinned
+  let activePopup = null   // { type: 'color'|'font', todoId }
+
+  // ── DOM refs ─────────────────────────────────────────────────────────
+  const widget     = document.getElementById('widget')
+  const todoList   = document.getElementById('todo-list')
+  const addInput   = document.getElementById('add-input')
+  const btnAdd     = document.getElementById('btn-add')
+  const btnPin     = document.getElementById('btn-pin')
+  const btnMin     = document.getElementById('btn-minimize')
+  const miniBox    = document.getElementById('mini-box')
+  const miniCount  = document.getElementById('mini-count')
+  const colorPopup = document.getElementById('color-popup')
+  const fontPopup  = document.getElementById('font-popup')
+
+  // ── Helpers ───────────────────────────────────────────────────────────
+  function escapeHtml(str) {
+    const div = document.createElement('div')
+    div.appendChild(document.createTextNode(str))
+    return div.innerHTML
+  }
+
+  function updatePinUI() {
+    btnPin.classList.toggle('unpinned', !isPinned)
+    btnPin.title = isPinned ? '고정 해제' : '고정'
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────
+  function render() {
+    todoList.innerHTML = ''
+    todos.forEach(todo => {
+      const item = document.createElement('div')
+      item.className = `todo-item color-${todo.color} font-${todo.font}`
+      item.dataset.id = todo.id
+      item.innerHTML = `
+        <div class="todo-check"></div>
+        <span class="todo-text">${escapeHtml(todo.text)}</span>
+        <div class="item-actions">
+          <button data-action="color" title="색상">🎨</button>
+          <button data-action="font"  title="폰트">Aa</button>
+          <button data-action="up"    title="위로">▲</button>
+          <button data-action="down"  title="아래">▼</button>
+          <button data-action="delete"title="삭제">✕</button>
+        </div>`
+      todoList.appendChild(item)
+    })
+    miniCount.textContent = `${todos.length}`
+    updatePinUI()
+  }
+
+  // ── Save + re-render ──────────────────────────────────────────────────
+  async function save() {
+    await window.api.saveTodos(todos)
+    render()
+  }
+
+  // ── Add todo ──────────────────────────────────────────────────────────
+  function handleAdd() {
+    const text = addInput.value.trim()
+    if (!text) return
+    todos = addTodo(todos, text)
+    addInput.value = ''
+    save()
+  }
+
+  btnAdd.addEventListener('click', handleAdd)
+  addInput.addEventListener('keydown', e => { if (e.key === 'Enter') handleAdd() })
+
+  // ── Item action delegation ────────────────────────────────────────────
+  todoList.addEventListener('click', e => {
+    const btn = e.target.closest('[data-action]')
+    if (!btn) return
+    const id     = btn.closest('.todo-item').dataset.id
+    const action = btn.dataset.action
+
+    if (action === 'delete') {
+      todos = deleteTodo(todos, id)
+      save()
+    } else if (action === 'up') {
+      todos = moveTodoUp(todos, id)
+      save()
+    } else if (action === 'down') {
+      todos = moveTodoDown(todos, id)
+      save()
+    } else if (action === 'color') {
+      showColorPopup(btn, id)
+    } else if (action === 'font') {
+      showFontPopup(btn, id)
+    }
+  })
+
+  // ── Popups ────────────────────────────────────────────────────────────
+  function closePopups() {
+    colorPopup.classList.add('hidden')
+    fontPopup.classList.add('hidden')
+    activePopup = null
+  }
+
+  function positionPopup(popup, anchor) {
+    const rect = anchor.getBoundingClientRect()
+    popup.style.top  = (rect.bottom + 4) + 'px'
+    popup.style.left = rect.left + 'px'
+    popup.classList.remove('hidden')
+  }
+
+  function showColorPopup(anchor, todoId) {
+    closePopups()
+    activePopup = { type: 'color', todoId }
+    positionPopup(colorPopup, anchor)
+  }
+
+  function showFontPopup(anchor, todoId) {
+    closePopups()
+    activePopup = { type: 'font', todoId }
+    const todo = todos.find(t => t.id === todoId)
+    fontPopup.querySelectorAll('.font-opt').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.font === todo?.font)
+    })
+    positionPopup(fontPopup, anchor)
+  }
+
+  colorPopup.addEventListener('click', e => {
+    const dot = e.target.closest('.color-dot')
+    if (!dot || !activePopup) return
+    todos = updateTodoColor(todos, activePopup.todoId, dot.dataset.color)
+    save()
+    closePopups()
+  })
+
+  fontPopup.addEventListener('click', e => {
+    const opt = e.target.closest('.font-opt')
+    if (!opt || !activePopup) return
+    todos = updateTodoFont(todos, activePopup.todoId, opt.dataset.font)
+    save()
+    closePopups()
+  })
+
+  document.addEventListener('click', e => {
+    if (
+      !colorPopup.contains(e.target) &&
+      !fontPopup.contains(e.target) &&
+      !e.target.closest('[data-action="color"]') &&
+      !e.target.closest('[data-action="font"]')
+    ) {
+      closePopups()
+    }
+  })
+
+  // ── Pin ───────────────────────────────────────────────────────────────
+  btnPin.addEventListener('click', async () => {
+    isPinned = !isPinned
+    updatePinUI()
+    await window.api.savePin(isPinned)
+  })
+
+  // ── Slide (unpin + mouseleave) ────────────────────────────────────────
+  widget.addEventListener('mouseleave', () => {
+    if (!isPinned) widget.classList.add('slid-out')
+  })
+
+  widget.addEventListener('mouseenter', () => {
+    widget.classList.remove('slid-out')
+  })
+
+  // ── Minimize → mini-box ───────────────────────────────────────────────
+  btnMin.addEventListener('click', async () => {
+    widget.classList.add('hidden')
+    miniBox.classList.remove('hidden')
+    await window.api.minimizeToMini()
+  })
+
+  // ── Restore (double-click mini-box) ──────────────────────────────────
+  miniBox.addEventListener('dblclick', async () => {
+    miniBox.classList.add('hidden')
+    widget.classList.remove('hidden')
+    await window.api.restoreFromMini()
+  })
+
+  // ── Init ──────────────────────────────────────────────────────────────
+  render()
+})()
