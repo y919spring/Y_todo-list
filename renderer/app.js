@@ -154,8 +154,11 @@
   function positionPopup(popup, anchor) {
     const rect = anchor.getBoundingClientRect()
     popup.style.top  = (rect.bottom + 4) + 'px'
-    popup.style.left = rect.left + 'px'
+    popup.style.left = '0px'           // 일단 표시해서 실제 너비 측정
     popup.classList.remove('hidden')
+    const popupW = popup.offsetWidth
+    const left   = Math.min(rect.left, window.innerWidth - popupW - 4)
+    popup.style.left = Math.max(2, left) + 'px'
   }
 
   function showColorPopup(anchor, todoId) {
