@@ -264,6 +264,20 @@ html, body {
   opacity: 0.55;
 }
 
+/* ── INLINE EDIT ─────────────────────────────────── */
+.todo-edit-input {
+  flex: 1;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(180,220,100,0.55);
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 0.8rem;
+  color: inherit;
+  font-family: inherit;
+  outline: none;
+  min-width: 0;
+}
+
 /* ── SWATCHES ────────────────────────────────────── */
 .swatch-white  { background: #eee; }
 .swatch-red    { background: #ff6b6b; }

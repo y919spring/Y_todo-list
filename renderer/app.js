@@ -97,6 +97,41 @@
     }
   })
 
+  // ── Inline edit (double-click todo text) ─────────────────────────────
+  todoList.addEventListener('dblclick', e => {
+    const span = e.target.closest('.todo-text')
+    if (!span) return
+    const item = span.closest('.todo-item')
+    const id   = item.dataset.id
+    const originalText = span.textContent
+
+    const input = document.createElement('input')
+    input.className = 'todo-edit-input'
+    input.value = originalText
+    span.replaceWith(input)
+    input.focus()
+    input.select()
+
+    let committed = false
+    function commit() {
+      if (committed) return
+      committed = true
+      const newText = input.value.trim()
+      if (newText && newText !== originalText) {
+        todos = updateTodoText(todos, id, newText)
+        save()
+      } else {
+        input.replaceWith(span)
+      }
+    }
+
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter')  { e.preventDefault(); commit() }
+      if (e.key === 'Escape') { committed = true; input.replaceWith(span) }
+    })
+    input.addEventListener('blur', commit)
+  })
+
   // ── Popups ────────────────────────────────────────────────────────────
   function closePopups() {
     colorPopup.classList.add('hidden')
