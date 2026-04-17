@@ -238,5 +238,13 @@ html, body {
 .font-opt:hover  { background: rgba(255,255,255,0.2); }
 .font-opt.active { background: rgba(120,160,60,0.55); }
 
+/* ── SWATCHES ────────────────────────────────────── */
+.swatch-white  { background: #eee; }
+.swatch-red    { background: #ff6b6b; }
+.swatch-yellow { background: #ffd93d; }
+.swatch-green  { background: #6bcb77; }
+.swatch-blue   { background: #74b9ff; }
+.swatch-purple { background: #c77dff; }
+
 /* ── UTILITY ─────────────────────────────────────── */
 .hidden { display: none !important; }
