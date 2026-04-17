@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'">
+  <link rel="stylesheet" href="style.css">
+  <title>TODO Widget</title>
+</head>
+<body>
+
+  <!-- MAIN WIDGET VIEW -->
+  <div id="widget" class="widget">
+    <div class="widget-header" id="drag-region">
+      <span class="widget-title">TODO LIST</span>
+      <div class="header-icons">
+        <button class="icon-btn min-btn" id="btn-minimize" title="최소화">—</button>
+        <button class="icon-btn pin-btn" id="btn-pin" title="고정">📌</button>
+      </div>
+    </div>
+
+    <div class="widget-body" id="todo-list">
+      <!-- todo items injected by app.js -->
+    </div>
+
+    <div class="add-row">
+      <input class="add-input" id="add-input" placeholder="할 일 입력..." autocomplete="off">
+      <button class="add-btn" id="btn-add">＋</button>
+    </div>
+  </div>
+
+  <!-- MINI-BOX VIEW (hidden by default) -->
+  <div id="mini-box" class="mini-box hidden">
+    <div class="minibox-icon">📝</div>
+    <div class="minibox-count" id="mini-count">0</div>
+  </div>
+
+  <!-- COLOR PICKER POPUP -->
+  <div id="color-popup" class="popup hidden">
+    <button class="color-dot" data-color="white"  style="background:#eee"></button>
+    <button class="color-dot" data-color="red"    style="background:#ff6b6b"></button>
+    <button class="color-dot" data-color="yellow" style="background:#ffd93d"></button>
+    <button class="color-dot" data-color="green"  style="background:#6bcb77"></button>
+    <button class="color-dot" data-color="blue"   style="background:#74b9ff"></button>
+    <button class="color-dot" data-color="purple" style="background:#c77dff"></button>
+  </div>
+
+  <!-- FONT PICKER POPUP -->
+  <div id="font-popup" class="popup hidden">
+    <button class="font-opt" data-font="sans">고딕</button>
+    <button class="font-opt" data-font="mono">모노</button>
+    <button class="font-opt" data-font="serif">명조</button>
+  </div>
+
+  <script src="todos.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
