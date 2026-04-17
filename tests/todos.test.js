@@ -1,5 +1,6 @@
 const {
-  addTodo, deleteTodo, updateTodoColor, updateTodoFont, moveTodoUp, moveTodoDown
+  addTodo, deleteTodo, updateTodoColor, updateTodoFont,
+  updateTodoText, toggleTodoDone, moveTodoUp, moveTodoDown
 } = require('../renderer/todos')
 
 describe('addTodo', () => {
@@ -79,5 +80,40 @@ describe('moveTodoDown', () => {
     let todos = addTodo(addTodo([], 'A'), 'B')
     const result = moveTodoDown(todos, todos[1].id)
     expect(result[1].text).toBe('B')
+  })
+})
+
+describe('updateTodoText', () => {
+  test('updates text of matching todo', () => {
+    const todos  = addTodo([], 'Original')
+    const result = updateTodoText(todos, todos[0].id, 'Updated')
+    expect(result[0].text).toBe('Updated')
+  })
+
+  test('does not mutate original array', () => {
+    const todos = addTodo([], 'Original')
+    updateTodoText(todos, todos[0].id, 'Updated')
+    expect(todos[0].text).toBe('Original')
+  })
+})
+
+describe('toggleTodoDone', () => {
+  test('sets done to true when false', () => {
+    const todos  = addTodo([], 'Test')
+    const result = toggleTodoDone(todos, todos[0].id)
+    expect(result[0].done).toBe(true)
+  })
+
+  test('sets done to false when true', () => {
+    const todos  = addTodo([], 'Test')
+    const once   = toggleTodoDone(todos, todos[0].id)
+    const result = toggleTodoDone(once, once[0].id)
+    expect(result[0].done).toBe(false)
+  })
+
+  test('does not mutate original array', () => {
+    const todos = addTodo([], 'Test')
+    toggleTodoDone(todos, todos[0].id)
+    expect(todos[0].done).toBe(false)
   })
 })

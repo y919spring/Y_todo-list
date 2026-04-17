@@ -18,6 +18,14 @@ function updateTodoFont(todos, id, font) {
   return todos.map(t => t.id === id ? { ...t, font } : t)
 }
 
+function updateTodoText(todos, id, text) {
+  return todos.map(t => t.id === id ? { ...t, text } : t)
+}
+
+function toggleTodoDone(todos, id) {
+  return todos.map(t => t.id === id ? { ...t, done: !t.done } : t)
+}
+
 function moveTodoUp(todos, id) {
   const idx = todos.findIndex(t => t.id === id)
   if (idx <= 0) return todos
@@ -36,5 +44,8 @@ function moveTodoDown(todos, id) {
 
 // Dual export: Node/Jest via module.exports, browser via globals
 if (typeof module !== 'undefined') {
-  module.exports = { addTodo, deleteTodo, updateTodoColor, updateTodoFont, moveTodoUp, moveTodoDown }
+  module.exports = {
+    addTodo, deleteTodo, updateTodoColor, updateTodoFont,
+    updateTodoText, toggleTodoDone, moveTodoUp, moveTodoDown
+  }
 }
