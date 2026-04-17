@@ -5,7 +5,7 @@ jest.mock('electron-store', () => {
   }))
 })
 
-const { getTodos, saveTodos, getIsPinned, saveIsPinned } = require('../store')
+const { getTodos, saveTodos, getIsPinned, saveIsPinned, getBgColor, saveBgColor } = require('../store')
 
 describe('store', () => {
   test('getTodos returns empty array by default', () => {
@@ -29,5 +29,16 @@ describe('store', () => {
     const instance = Store.mock.results[0].value
     saveIsPinned(false)
     expect(instance.set).toHaveBeenCalledWith('isPinned', false)
+  })
+
+  test('getBgColor returns army by default', () => {
+    expect(getBgColor()).toBe('army')
+  })
+
+  test('saveBgColor calls store.set with bgColor', () => {
+    const Store = require('electron-store')
+    const instance = Store.mock.results[0].value
+    saveBgColor('navy')
+    expect(instance.set).toHaveBeenCalledWith('bgColor', 'navy')
   })
 })

@@ -1,6 +1,6 @@
 const { app, BrowserWindow, ipcMain, screen } = require('electron')
 const path = require('path')
-const { getTodos, saveTodos, getIsPinned, saveIsPinned } = require('./store')
+const { getTodos, saveTodos, getIsPinned, saveIsPinned, getBgColor, saveBgColor } = require('./store')
 
 const WIDGET_WIDTH  = 300
 const WIDGET_HEIGHT = 460
@@ -45,12 +45,13 @@ app.on('window-all-closed', () => {
 
 ipcMain.handle('load-data', () => ({
   todos:    getTodos(),
-  isPinned: getIsPinned()
+  isPinned: getIsPinned(),
+  bgColor:  getBgColor()
 }))
 
-ipcMain.handle('save-todos', (_, todos) => { saveTodos(todos) })
-
-ipcMain.handle('save-pin', (_, isPinned) => { saveIsPinned(isPinned) })
+ipcMain.handle('save-todos',  (_, todos)    => { saveTodos(todos) })
+ipcMain.handle('save-pin',    (_, isPinned) => { saveIsPinned(isPinned) })
+ipcMain.handle('save-bg',     (_, bgColor)  => { saveBgColor(bgColor) })
 
 ipcMain.handle('minimize-to-mini', () => {
   const { x, y } = getBottomRightPos(MINI_SIZE, MINI_SIZE)
