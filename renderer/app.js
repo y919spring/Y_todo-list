@@ -3,7 +3,7 @@
   const data    = await window.api.loadData()
   let todos     = data.todos
   let isPinned  = data.isPinned
-  let activePopup = null   // { type: 'color'|'font', todoId }
+  let activePopup = null
 
   // ── DOM refs ─────────────────────────────────────────────────────────
   const widget     = document.getElementById('widget')
@@ -32,19 +32,20 @@
   // ── Render ────────────────────────────────────────────────────────────
   function render() {
     todoList.innerHTML = ''
-    todos.forEach(todo => {
+    const sorted = [...todos.filter(t => !t.done), ...todos.filter(t => t.done)]
+    sorted.forEach(todo => {
       const item = document.createElement('div')
-      item.className = `todo-item color-${todo.color} font-${todo.font}`
+      item.className = `todo-item color-${todo.color} font-${todo.font}${todo.done ? ' done' : ''}`
       item.dataset.id = todo.id
       item.innerHTML = `
-        <div class="todo-check"></div>
+        <div class="todo-check${todo.done ? ' checked' : ''}" data-action="check"></div>
         <span class="todo-text">${escapeHtml(todo.text)}</span>
         <div class="item-actions">
           <button data-action="color" title="색상">🎨</button>
           <button data-action="font"  title="폰트">Aa</button>
           <button data-action="up"    title="위로">▲</button>
           <button data-action="down"  title="아래">▼</button>
-          <button data-action="delete"title="삭제">✕</button>
+          <button data-action="delete" title="삭제">✕</button>
         </div>`
       todoList.appendChild(item)
     })
@@ -77,7 +78,10 @@
     const id     = btn.closest('.todo-item').dataset.id
     const action = btn.dataset.action
 
-    if (action === 'delete') {
+    if (action === 'check') {
+      todos = toggleTodoDone(todos, id)
+      save()
+    } else if (action === 'delete') {
       todos = deleteTodo(todos, id)
       save()
     } else if (action === 'up') {

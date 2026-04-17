@@ -238,6 +238,32 @@ html, body {
 .font-opt:hover  { background: rgba(255,255,255,0.2); }
 .font-opt.active { background: rgba(120,160,60,0.55); }
 
+/* ── DONE STATE ──────────────────────────────────── */
+.todo-check {
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.todo-check.checked {
+  background: rgba(180,220,100,0.4);
+  border-color: #d4e8a0;
+}
+.todo-check.checked::after {
+  content: '✓';
+  font-size: 0.65rem;
+  color: #d4e8a0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.todo-item.done .todo-text {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.todo-item.done {
+  opacity: 0.55;
+}
+
 /* ── SWATCHES ────────────────────────────────────── */
 .swatch-white  { background: #eee; }
 .swatch-red    { background: #ff6b6b; }
