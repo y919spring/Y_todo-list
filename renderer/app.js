@@ -3,6 +3,7 @@
   const data    = await window.api.loadData()
   let todos     = data.todos
   let isPinned  = data.isPinned
+  let bgColor   = data.bgColor || 'army'
   let activePopup = null
 
   // ── DOM refs ─────────────────────────────────────────────────────────
@@ -11,11 +12,13 @@
   const addInput   = document.getElementById('add-input')
   const btnAdd     = document.getElementById('btn-add')
   const btnPin     = document.getElementById('btn-pin')
+  const btnBg      = document.getElementById('btn-bg')
   const btnMin     = document.getElementById('btn-minimize')
   const miniBox    = document.getElementById('mini-box')
   const miniCount  = document.getElementById('mini-count')
   const colorPopup = document.getElementById('color-popup')
   const fontPopup  = document.getElementById('font-popup')
+  const bgPopup    = document.getElementById('bg-popup')
 
   // ── Helpers ───────────────────────────────────────────────────────────
   function escapeHtml(str) {
@@ -27,6 +30,14 @@
   function updatePinUI() {
     btnPin.classList.toggle('unpinned', !isPinned)
     btnPin.title = isPinned ? '고정 해제' : '고정'
+  }
+
+  function applyBgColor(key) {
+    widget.dataset.bg = key
+    bgColor = key
+    bgPopup.querySelectorAll('.bg-dot').forEach(d => {
+      d.classList.toggle('active', d.dataset.bg === key)
+    })
   }
 
   // ── Render ────────────────────────────────────────────────────────────
@@ -136,6 +147,7 @@
   function closePopups() {
     colorPopup.classList.add('hidden')
     fontPopup.classList.add('hidden')
+    bgPopup.classList.add('hidden')
     activePopup = null
   }
 
@@ -162,6 +174,12 @@
     positionPopup(fontPopup, anchor)
   }
 
+  function showBgPopup(anchor) {
+    closePopups()
+    activePopup = { type: 'bg' }
+    positionPopup(bgPopup, anchor)
+  }
+
   colorPopup.addEventListener('click', e => {
     const dot = e.target.closest('.color-dot')
     if (!dot || !activePopup) return
@@ -178,12 +196,24 @@
     closePopups()
   })
 
+  bgPopup.addEventListener('click', async e => {
+    const dot = e.target.closest('.bg-dot')
+    if (!dot || !activePopup) return
+    applyBgColor(dot.dataset.bg)
+    await window.api.saveBg(bgColor)
+    closePopups()
+  })
+
+  btnBg.addEventListener('click', () => showBgPopup(btnBg))
+
   document.addEventListener('click', e => {
     if (
       !colorPopup.contains(e.target) &&
       !fontPopup.contains(e.target) &&
+      !bgPopup.contains(e.target) &&
       !e.target.closest('[data-action="color"]') &&
-      !e.target.closest('[data-action="font"]')
+      !e.target.closest('[data-action="font"]') &&
+      !e.target.closest('#btn-bg')
     ) {
       closePopups()
     }
@@ -220,5 +250,6 @@
   })
 
   // ── Init ──────────────────────────────────────────────────────────────
+  applyBgColor(bgColor)
   render()
 })()

@@ -9,12 +9,13 @@
 <body>
 
   <!-- MAIN WIDGET VIEW -->
-  <div id="widget" class="widget">
+  <div id="widget" class="widget" data-bg="army">
     <div class="widget-header" id="drag-region">
       <span class="widget-title">TODO LIST</span>
       <div class="header-icons">
         <button class="icon-btn min-btn" id="btn-minimize" title="최소화">—</button>
-        <button class="icon-btn pin-btn" id="btn-pin" title="고정">📌</button>
+        <button class="icon-btn bg-btn"  id="btn-bg"       title="배경색">🎨</button>
+        <button class="icon-btn pin-btn" id="btn-pin"      title="고정">📌</button>
       </div>
     </div>
 
@@ -49,6 +50,15 @@
     <button class="font-opt" data-font="sans">고딕</button>
     <button class="font-opt" data-font="mono">모노</button>
     <button class="font-opt" data-font="serif">명조</button>
+  </div>
+
+  <!-- BG COLOR PICKER POPUP -->
+  <div id="bg-popup" class="popup hidden">
+    <button class="bg-dot" data-bg="army"     title="군녹색"></button>
+    <button class="bg-dot" data-bg="navy"     title="다크네이비"></button>
+    <button class="bg-dot" data-bg="burgundy" title="버건디"></button>
+    <button class="bg-dot" data-bg="slate"    title="슬레이트회"></button>
+    <button class="bg-dot" data-bg="midnight" title="미드나잇블랙"></button>
   </div>
 
   <script src="todos.js"></script>

@@ -286,5 +286,31 @@ html, body {
 .swatch-blue   { background: #74b9ff; }
 .swatch-purple { background: #c77dff; }
 
+/* ── BG THEMES ───────────────────────────────────── */
+.widget[data-bg="army"]     { background: rgba(62,79,45,0.72); }
+.widget[data-bg="navy"]     { background: rgba(20,30,60,0.82); }
+.widget[data-bg="burgundy"] { background: rgba(80,20,30,0.82); }
+.widget[data-bg="slate"]    { background: rgba(45,50,60,0.82); }
+.widget[data-bg="midnight"] { background: rgba(15,15,20,0.88); }
+
+.bg-dot {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.1s, border-color 0.1s;
+}
+.bg-dot:hover  { transform: scale(1.25); border-color: rgba(255,255,255,0.5); }
+.bg-dot.active { border-color: #fff; transform: scale(1.15); }
+
+.bg-dot[data-bg="army"]     { background: rgba(62,79,45,0.9); }
+.bg-dot[data-bg="navy"]     { background: rgba(20,30,60,0.9); }
+.bg-dot[data-bg="burgundy"] { background: rgba(80,20,30,0.9); }
+.bg-dot[data-bg="slate"]    { background: rgba(45,50,60,0.9); }
+.bg-dot[data-bg="midnight"] { background: rgba(15,15,20,0.95); }
+
+.bg-btn { font-size: 0.85rem; }
+
 /* ── UTILITY ─────────────────────────────────────── */
 .hidden { display: none !important; }
