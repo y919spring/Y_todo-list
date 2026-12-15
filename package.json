@@ -1,6 +1,6 @@
 {
   "name": "todo-widget",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Army-green desktop TODO widget",
   "main": "main.js",
   "scripts": {

@@ -1,7 +1,44 @@
 const {
   addTodo, deleteTodo, updateTodoColor, updateTodoFont,
-  updateTodoText, toggleTodoDone, moveTodoUp, moveTodoDown
+  updateTodoText, toggleTodoDone, toggleTodoBold, moveTodoUp, moveTodoDown,
+  toDateKey, recordDone, undoDone, countByDate
 } = require('../renderer/todos')
+
+describe('history', () => {
+  const day = new Date(2026, 11, 16, 9, 30)
+  test('toDateKey uses local date', () => {
+    expect(toDateKey(day)).toBe('2026-12-16')
+  })
+  test('recordDone adds an entry for the day', () => {
+    const todo = addTodo([], '독서')[0]
+    const h = recordDone([], todo, day)
+    expect(h).toHaveLength(1)
+    expect(h[0]).toMatchObject({ todoId: todo.id, text: '독서', date: '2026-12-16' })
+  })
+  test('undoDone removes only the latest entry of that todo', () => {
+    const [a, b] = addTodo(addTodo([], 'A'), 'B')
+    let h = recordDone([], a, day)
+    h = recordDone(h, b, day)
+    h = recordDone(h, a, new Date(2026, 11, 17))
+    h = undoDone(h, a.id)
+    expect(h.map(x => x.date)).toEqual(['2026-12-16', '2026-12-16'])
+  })
+  test('countByDate counts per day', () => {
+    const t = addTodo([], 'A')[0]
+    const h = recordDone(recordDone([], t, day), t, day)
+    expect(countByDate(h)).toEqual({ '2026-12-16': 2 })
+  })
+})
+
+describe('toggleTodoBold', () => {
+  test('toggles bold on and off', () => {
+    const todos = addTodo([], 'Test')
+    const on  = toggleTodoBold(todos, todos[0].id)
+    expect(on[0].bold).toBe(true)
+    const off = toggleTodoBold(on, todos[0].id)
+    expect(off[0].bold).toBe(false)
+  })
+})
 
 describe('addTodo', () => {
   test('adds todo with defaults', () => {

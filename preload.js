@@ -5,6 +5,14 @@ contextBridge.exposeInMainWorld('api', {
   saveTodos:      (todos)    => ipcRenderer.invoke('save-todos', todos),
   savePin:        (isPinned) => ipcRenderer.invoke('save-pin', isPinned),
   saveBg:         (bgColor)  => ipcRenderer.invoke('save-bg', bgColor),
+  saveHistory:    (history)  => ipcRenderer.invoke('save-history', history),
   minimizeToMini: ()         => ipcRenderer.invoke('minimize-to-mini'),
-  restoreFromMini:()         => ipcRenderer.invoke('restore-from-mini')
+  restoreFromMini:(height)   => ipcRenderer.invoke('restore-from-mini', height),
+  fitHeight:      (height)   => ipcRenderer.invoke('fit-height', height),
+  setClickThrough:(on)       => ipcRenderer.invoke('set-click-through', on),
+  setSize:        (w, h, save) => ipcRenderer.invoke('set-size', w, h, save),
+  setMiniSize:    (n, save)  => ipcRenderer.invoke('set-mini-size', n, save),
+  dragStart:      ()         => ipcRenderer.invoke('drag-start'),
+  dragMove:       (dx, dy)   => ipcRenderer.invoke('drag-move', dx, dy),
+  dragEnd:        ()         => ipcRenderer.invoke('drag-end')
 })

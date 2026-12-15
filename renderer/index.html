@@ -14,6 +14,7 @@
       <span class="widget-title">TODO LIST</span>
       <div class="header-icons">
         <button class="icon-btn min-btn" id="btn-minimize" title="최소화">—</button>
+        <button class="icon-btn cal-btn" id="btn-cal"      title="완료 기록 달력">📅</button>
         <button class="icon-btn bg-btn"  id="btn-bg"       title="배경색">🎨</button>
         <button class="icon-btn pin-btn" id="btn-pin"      title="고정">📌</button>
       </div>
@@ -23,16 +24,38 @@
       <!-- todo items injected by app.js -->
     </div>
 
-    <div class="add-row">
+    <!-- 달력 히스토리 (📅 버튼으로 열고 닫음) -->
+    <div class="cal-view hidden" id="cal-view">
+      <div class="cal-nav">
+        <button class="cal-arrow" id="cal-prev" title="이전 달">‹</button>
+        <span class="cal-title" id="cal-title"></span>
+        <button class="cal-arrow" id="cal-next" title="다음 달">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+      <div class="cal-day-title" id="cal-day-title"></div>
+      <div class="cal-day-list" id="cal-day-list"></div>
+    </div>
+
+    <div class="add-row" id="add-row">
       <input class="add-input" id="add-input" placeholder="할 일 입력..." autocomplete="off">
       <button class="add-btn" id="btn-add">＋</button>
     </div>
+
+    <!-- 크기 조절 손잡이: 제목 줄(창 끌기 영역)보다 뒤에 있어야 Windows에서 제대로 잡힘 -->
+    <div class="resize-handle rh-left"   data-dir="w"  title="끌어서 넓이 조절"></div>
+    <div class="resize-handle rh-top"    data-dir="h"  title="끌어서 높이 조절"></div>
+    <div class="resize-handle rh-corner" data-dir="wh" title="끌어서 크기 조절"></div>
   </div>
 
   <!-- MINI-BOX VIEW (hidden by default) -->
   <div id="mini-box" class="mini-box hidden">
-    <div class="minibox-icon">📝</div>
-    <div class="minibox-count" id="mini-count">0</div>
+    <div class="mini-dog" id="mini-dog">
+      <img class="mini-char" id="mini-hold"   src="corgi-ball.png"   alt="" draggable="false">
+      <img class="mini-char hidden" id="mini-tongue" src="corgi-tongue.png" alt="" draggable="false">
+      <img class="mini-char mini-blink" id="mini-blink" src="corgi-blink.png" alt="" draggable="false">
+      <span class="minibox-count mouth-count" id="mini-count">0</span>
+    </div>
+    <div class="mini-ball hidden" id="mini-ball"><img src="mini-ball.png" alt="" draggable="false"><span class="minibox-count">0</span></div>
   </div>
 
   <!-- COLOR PICKER POPUP -->
