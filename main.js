@@ -83,6 +83,7 @@ function createWindow() {
     skipTaskbar: false,
     resizable: false,
     hasShadow: false,
+    icon: path.join(__dirname, 'assets', 'icon.png'),   // 작업 표시줄 아이콘 (코기)
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
