@@ -49,8 +49,9 @@ html, body {
   padding: 10px 14px 8px;
   border-bottom: 1px solid rgba(130,160,90,0.25);
   background: rgba(50,65,35,0.5);
-  -webkit-app-region: drag;
+  cursor: grab;               /* 제목 줄을 끌어서 위젯 옮기기 (JS로 처리) */
 }
+.widget-header.dragging { cursor: grabbing; }
 
 .widget-title {
   font-size: 0.82rem;

@@ -99,7 +99,13 @@ function createWindow() {
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'))
 }
 
-app.whenReady().then(createWindow)
+// 위젯은 하나만 (설치한 것과 npm start가 겹쳐 두 개 뜨는 것 방지)
+if (!app.requestSingleInstanceLock()) {
+  app.quit()
+} else {
+  app.on('second-instance', () => { if (mainWindow) mainWindow.show() })
+  app.whenReady().then(createWindow)
+}
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

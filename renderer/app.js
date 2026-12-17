@@ -244,11 +244,45 @@
     await window.api.savePin(isPinned)
   })
 
+  // ── 제목 줄 끌어서 위젯 옮기기 ─────────────────────────────────────
+  // (Windows의 '창 끌기 영역'을 쓰면 그 위에서 마우스 신호가 사라져 자동 숨김이 오작동해서 직접 처리)
+  const header = document.getElementById('drag-region')
+  let headerDrag = null
+  header.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || e.target.closest('button')) return
+    e.preventDefault()
+    header.setPointerCapture(e.pointerId)
+    header.classList.add('dragging')
+    headerDrag = { sx: e.screenX, sy: e.screenY, dx: 0, dy: 0, raf: 0 }
+    window.api.dragStart()
+  })
+  header.addEventListener('pointermove', e => {
+    if (!headerDrag) return
+    headerDrag.dx = e.screenX - headerDrag.sx
+    headerDrag.dy = e.screenY - headerDrag.sy
+    if (!headerDrag.raf) headerDrag.raf = requestAnimationFrame(() => {
+      if (!headerDrag) return
+      headerDrag.raf = 0
+      window.api.dragMove(headerDrag.dx, headerDrag.dy)
+    })
+  })
+  const endHeaderDrag = () => {
+    if (!headerDrag) return
+    const d = headerDrag; headerDrag = null
+    if (d.raf) cancelAnimationFrame(d.raf)
+    header.classList.remove('dragging')
+    window.api.dragMove(d.dx, d.dy)
+    window.api.dragEnd()
+  }
+  header.addEventListener('pointerup', endHeaderDrag)
+  header.addEventListener('pointercancel', endHeaderDrag)
+
   // ── 고정 해제 시 자동 숨김 ─────────────────────────────────────────
-  // 마우스 위치는 main이 직접 확인해서 알려 줌 → 떠나는 즉시 숨고, 손잡이에 닿으면 바로 나옴
+  // 창 = 위젯 크기라서, 마우스가 창을 떠나는 순간(mouseleave) 바로 숨고
+  // 숨은 동안엔 오른쪽 손잡이에 마우스가 닿는 순간(mouseenter) 바로 나옴
   function slideOut() {
     if (isPinned || widget.classList.contains('slid-out') || widget.classList.contains('hidden')) return
-    if (drag) return                                   // 크기 조절 중엔 숨지 않음
+    if (drag || headerDrag) return                     // 크기 조절·옮기는 중엔 숨지 않음
     const ae = document.activeElement
     if (ae && ae.tagName === 'INPUT' && ae !== addInput) return   // 할 일 수정 중엔 숨지 않음
     if (ae === addInput && addInput.value.trim()) return          // 입력 중인 글자가 있으면 숨지 않음
@@ -264,14 +298,12 @@
     window.api.setSlid(false)
     window.api.setClickThrough(false)
   }
-  window.api.onHover(inside => { inside ? slideIn() : slideOut() })
-  window.api.setAutoHide(!isPinned)
+  document.documentElement.addEventListener('mouseleave', slideOut)
+  widget.addEventListener('mouseenter', slideIn)
+  widget.addEventListener('mousemove', slideIn)      // 혹시 mouseenter를 놓쳐도 움직이면 나옴
 
-  // 고정 버튼을 누르면 자동 숨김 켜고 끄기
-  btnPin.addEventListener('click', () => {
-    window.api.setAutoHide(!isPinned)
-    if (isPinned) slideIn()
-  })
+  // 고정 버튼을 누르면 바로 나오게
+  btnPin.addEventListener('click', () => { if (isPinned) slideIn() })
 
   // ── 크기 조절 (왼쪽=넓이, 위쪽=높이, 왼쪽 위 모서리=둘 다) ─────────
   let drag = null
