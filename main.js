@@ -181,7 +181,10 @@ function pollCursor() {
   const p = screen.getCursorScreenPoint()
   const [x, y] = mainWindow.getPosition()
   const { w, h } = currentSize()
-  const left = x, right = slid ? x + PEEK : x + w
+  // 숨었을 때 보이는 손잡이는 창의 '오른쪽' 끝 PEEK px.
+  // 손잡이뿐 아니라 그 오른쪽(화면 끝 쪽) 여백까지 닿으면 나오도록 넉넉하게 잡음
+  const left  = slid ? x + w - PEEK - 6 : x
+  const right = slid ? x + w + MARGIN + 4 : x + w
   const inside = p.x >= left && p.x < right && p.y >= y && p.y < y + h
   if (inside !== lastInside) {
     lastInside = inside
