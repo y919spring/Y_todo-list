@@ -176,19 +176,34 @@ ipcMain.handle('drag-end', () => { dragStart = null })
 const PEEK = 10            // 숨었을 때 화면에 남는 손잡이 폭(px)
 let autoHide = false, slid = false, lastInside = null, hoverTimer = null
 
+let outsideCount = 0
 function pollCursor() {
   if (!mainWindow || isMini || !autoHide || mainWindow.isDestroyed()) return
   const p = screen.getCursorScreenPoint()
-  const [x, y] = mainWindow.getPosition()
-  const { w, h } = currentSize()
-  // 숨었을 때 보이는 손잡이는 창의 '오른쪽' 끝 PEEK px.
-  // 손잡이뿐 아니라 그 오른쪽(화면 끝 쪽) 여백까지 닿으면 나오도록 넉넉하게 잡음
-  const left  = slid ? x + w - PEEK - 6 : x
-  const right = slid ? x + w + MARGIN + 4 : x + w
-  const inside = p.x >= left && p.x < right && p.y >= y && p.y < y + h
-  if (inside !== lastInside) {
-    lastInside = inside
-    mainWindow.webContents.send('hover', inside)
+  // 실제 창 위치·크기를 그대로 읽어서 비교 (계산값과 몇 px 어긋나 '안에 있는데 숨는' 문제 방지)
+  const b = mainWindow.getBounds()
+  const T = 4                                   // 가장자리 여유 (px)
+  let left, right
+  if (slid) {
+    // 숨었을 때: 오른쪽 끝 손잡이 + 화면 끝 쪽 여백
+    left  = b.x + b.width - PEEK - 6
+    right = b.x + b.width + MARGIN + 4
+  } else {
+    left  = b.x - T
+    right = b.x + b.width + T
+  }
+  const inside = p.x >= left && p.x < right && p.y >= b.y - T && p.y < b.y + b.height + T
+
+  if (inside) {
+    outsideCount = 0
+    if (lastInside !== true) { lastInside = true; mainWindow.webContents.send('hover', true) }
+  } else {
+    // 잠깐 튀는 값에 숨지 않도록 0.1초(2번 연속) 밖에 있을 때만 숨김
+    outsideCount++
+    if (outsideCount >= 2 && lastInside !== false) {
+      lastInside = false
+      mainWindow.webContents.send('hover', false)
+    }
   }
 }
 
