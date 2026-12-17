@@ -244,19 +244,33 @@
     await window.api.savePin(isPinned)
   })
 
-  // ── Slide (unpin + mouseleave) ────────────────────────────────────────
-  // 숨겨진 동안엔 빈 투명 부분이 클릭을 통과시킴
-  widget.addEventListener('mouseleave', () => {
-    if (!isPinned) {
-      widget.classList.add('slid-out')
-      closePopups()
-      window.api.setClickThrough(true)
-    }
-  })
-
-  widget.addEventListener('mouseenter', () => {
+  // ── 고정 해제 시 자동 숨김 ─────────────────────────────────────────
+  // 마우스 위치는 main이 직접 확인해서 알려 줌 → 떠나는 즉시 숨고, 손잡이에 닿으면 바로 나옴
+  function slideOut() {
+    if (isPinned || widget.classList.contains('slid-out') || widget.classList.contains('hidden')) return
+    if (drag) return                                   // 크기 조절 중엔 숨지 않음
+    const ae = document.activeElement
+    if (ae && ae.tagName === 'INPUT' && ae !== addInput) return   // 할 일 수정 중엔 숨지 않음
+    if (ae === addInput && addInput.value.trim()) return          // 입력 중인 글자가 있으면 숨지 않음
+    closePopups()
+    if (ae && ae.blur) ae.blur()
+    widget.classList.add('slid-out')
+    window.api.setSlid(true)
+    window.api.setClickThrough(true)
+  }
+  function slideIn() {
+    if (!widget.classList.contains('slid-out')) return
     widget.classList.remove('slid-out')
+    window.api.setSlid(false)
     window.api.setClickThrough(false)
+  }
+  window.api.onHover(inside => { inside ? slideIn() : slideOut() })
+  window.api.setAutoHide(!isPinned)
+
+  // 고정 버튼을 누르면 자동 숨김 켜고 끄기
+  btnPin.addEventListener('click', () => {
+    window.api.setAutoHide(!isPinned)
+    if (isPinned) slideIn()
   })
 
   // ── 크기 조절 (왼쪽=넓이, 위쪽=높이, 왼쪽 위 모서리=둘 다) ─────────

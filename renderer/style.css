@@ -19,13 +19,13 @@ html, body {
   background: rgba(62, 79, 45, 0.72);
   backdrop-filter: blur(10px);
   border: 1px solid rgba(130, 160, 90, 0.35);
-  transition: transform 300ms ease-in-out;
+  transition: transform 140ms ease-out;   /* 빠르게 숨고 빠르게 나오기 */
   overflow: hidden;
 }
 
 /* slides almost all the way off screen; 8px tab remains */
 .widget.slid-out {
-  transform: translateX(calc(100% - 8px));
+  transform: translateX(calc(100% - 10px));
 }
 
 /* 가장자리 끌어서 크기 조절: 왼쪽=넓이, 위쪽=높이, 왼쪽 위=둘 다 */

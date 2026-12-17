@@ -126,6 +126,7 @@ ipcMain.handle('minimize-to-mini', () => {
 
 ipcMain.handle('restore-from-mini', (_, height) => {
   isMini = false
+  slid = false; lastInside = null
   setWindowBounds(widgetWidth, widgetHeight)
 })
 
@@ -168,6 +169,33 @@ ipcMain.handle('drag-move', (_, dx, dy) => {
   anchor = { right: x + w, bottom: y + h }
 })
 ipcMain.handle('drag-end', () => { dragStart = null })
+
+// ── 고정 해제(자동 숨김) 시 마우스 위치를 직접 확인 ─────────────────
+// (제목 줄 같은 '창 끌기' 영역에서는 mouseleave가 안 생기는 Windows 문제 때문에
+//  화면 이벤트 대신 커서 위치를 0.05초마다 확인 → 마우스가 떠나는 즉시 숨김)
+const PEEK = 10            // 숨었을 때 화면에 남는 손잡이 폭(px)
+let autoHide = false, slid = false, lastInside = null, hoverTimer = null
+
+function pollCursor() {
+  if (!mainWindow || isMini || !autoHide || mainWindow.isDestroyed()) return
+  const p = screen.getCursorScreenPoint()
+  const [x, y] = mainWindow.getPosition()
+  const { w, h } = currentSize()
+  const left = x, right = slid ? x + PEEK : x + w
+  const inside = p.x >= left && p.x < right && p.y >= y && p.y < y + h
+  if (inside !== lastInside) {
+    lastInside = inside
+    mainWindow.webContents.send('hover', inside)
+  }
+}
+
+ipcMain.handle('set-auto-hide', (_, on) => {
+  autoHide = !!on
+  lastInside = null
+  clearInterval(hoverTimer)
+  if (autoHide) hoverTimer = setInterval(pollCursor, 50)
+})
+ipcMain.handle('set-slid', (_, on) => { slid = !!on; lastInside = null })
 
 // 투명 부분은 클릭이 뒤 창으로 통과하도록
 ipcMain.handle('set-click-through', (_, on) => {
